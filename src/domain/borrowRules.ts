@@ -47,7 +47,11 @@ export function canBorrow(items: readonly Equipment[], id: number, userId: strin
  * ถ้า canBorrow เป็น false ให้ throw
  */
 export function borrowItem(items: readonly Equipment[], id: number, userId: string): Equipment[] {
-  return todo("CP3 borrowItem", items, id, userId);
+  //return todo("CP3 borrowItem", items, id, userId);
+  if (!canBorrow(items, id, userId)) throw new Error("ยืมไม่ได้");
+    return items.map((item) =>
+      item.id === id ? { ...item, status: "borrowed", borrowedBy: userId} : item
+  );
 }
 
 /**
@@ -55,7 +59,11 @@ export function borrowItem(items: readonly Equipment[], id: number, userId: stri
  * ถ้าไม่มี id นี้ หรือชิ้นนั้นไม่ได้ถูกยืมอยู่ ให้ throw
  */
 export function returnItem(items: readonly Equipment[], id: number): Equipment[] {
-  return todo("CP3 returnItem", items, id);
+  const target = items.find((item) => item.id === id);
+  if (!target || target.status !== "borrowed") throw new Error("คืนอุปกรณ์นี้ไม่ได้");
+  return items.map((item) =>
+    item.id === id ? { id: item.id, name: item.name, status: "available" } : item
+  );
 }
 
 // ---------- CP4 ----------
