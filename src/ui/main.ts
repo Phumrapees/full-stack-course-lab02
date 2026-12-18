@@ -109,6 +109,43 @@ const render = (current: readonly Equipment[]): void => {
 // ทุก event ห่อด้วย try/catch แล้วแสดงข้อความ error บนหน้าจอ
 //   catch (err) { showMessage(err instanceof Error ? err.message : "เกิดข้อผิดพลาด") }
 // ทำสำเร็จให้ showMessage("") เพื่อซ่อนข้อความเก่า
+addForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  try {
+    items = addItem(items, newNameInput.value);
+    saveItems(items);
+    render(items);
+    newNameInput.value = "";
+    showMessage("");
+  } catch (err) {
+    showMessage(err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
+  }
+});
+
+list.addEventListener("click", (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLButtonElement)) return;
+
+  const id = Number(target.dataset.id);
+  const action = target.dataset.action;
+
+  try {
+    if (action === "borrow") {
+      items = borrowItem(items, id, USER_ID);
+    } else if (action === "return") {
+      items = returnItem(items, id);
+    } else if (action === "remove") {
+      items = removeItem(items, id);
+    } else {
+      return;
+    }
+    saveItems(items);
+    render(items);
+    showMessage("");
+  } catch (err) {
+    showMessage(err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
+  }
+});
 
 render(items);
 showMessage(`ยืมในชื่อ ${USER_ID}`, "info");
