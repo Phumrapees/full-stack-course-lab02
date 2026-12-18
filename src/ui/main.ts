@@ -1,7 +1,7 @@
 // หน้าจอ: DOM และ event (CP5–CP6)
 // main.ts ไม่มีกฎของระบบเอง ทุกปุ่มเรียกฟังก์ชันใน borrowRules.ts
 // ลำดับทุกครั้ง: event → กฎ → saveItems → render
-//  *import type { Equipment } from "../types";
+import type { Equipment } from "../types";
 //  *import { loadItems } from "../data/store";
 // CP5–CP6: import ฟังก์ชันที่ต้องใช้เพิ่ม เช่น
 // import { listAvailable, borrowItem } from "../domain/borrowRules";
