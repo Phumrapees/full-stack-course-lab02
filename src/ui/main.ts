@@ -1,11 +1,13 @@
 // หน้าจอ: DOM และ event (CP5–CP6)
 // main.ts ไม่มีกฎของระบบเอง ทุกปุ่มเรียกฟังก์ชันใน borrowRules.ts
 // ลำดับทุกครั้ง: event → กฎ → saveItems → render
-import type { Equipment } from "../types";
-import { loadItems } from "../data/store";
+//  *import type { Equipment } from "../types";
+//  *import { loadItems } from "../data/store";
 // CP5–CP6: import ฟังก์ชันที่ต้องใช้เพิ่ม เช่น
 // import { listAvailable, borrowItem } from "../domain/borrowRules";
 // import { saveItems } from "../data/store";
+import { loadItems, saveItems } from "../data/store";
+import { addItem, borrowItem, listAvailable, removeItem, returnItem } from "../domain/borrowRules";
 
 // ผู้ยืมของแอปนี้
 const USER_ID = "ก้อง";
@@ -19,6 +21,12 @@ const message = document.querySelector("#message");
 if (!(list instanceof HTMLUListElement)) throw new Error("ไม่พบ <ul id=\"equipment-list\">");
 if (!(summary instanceof HTMLParagraphElement)) throw new Error("ไม่พบ <p id=\"summary\">");
 if (!(message instanceof HTMLParagraphElement)) throw new Error("ไม่พบ <p id=\"message\">");
+
+const addForm = document.querySelector("#add-form");
+const newNameInput = document.querySelector("#new-name");
+if (!(addForm instanceof HTMLFormElement)) throw new Error('ไม่พบ <form id="add-form">');
+if (!(newNameInput instanceof HTMLInputElement)) throw new Error('ไม่พบ <input id="new-name">');
+
 // CP6: หา #add-form (HTMLFormElement) และ #new-name (HTMLInputElement) แบบเดียวกัน
 
 // ---------- state ----------
@@ -39,7 +47,7 @@ const showMessage = (text: string, kind: "error" | "info" = "error"): void => {
 
 // ---------- CP5 render ----------
 const render = (current: readonly Equipment[]): void => {
-  summary.textContent = `มีอุปกรณ์ ${current.length} รายการ`;
+  // summary.textContent = `มีอุปกรณ์ ${current.length} รายการ`;
 
   // CP5: วาดรายการอุปกรณ์ใน list (ต่อยอดจาก Lab 1 CP5 ที่ใช้ for...of + createElement("li"))
   // 1. list.replaceChildren() ล้างของเก่าก่อน
@@ -50,6 +58,40 @@ const render = (current: readonly Equipment[]): void => {
   //    - ทุกปุ่มใส่ dataset.id = String(item.id)
   // 3. ใช้ textContent เท่านั้น ห้ามใช้ innerHTML กับชื่ออุปกรณ์ (XSS)
   // 4. summary บอกจำนวนที่ว่างด้วย เช่น "มีอุปกรณ์ 4 รายการ · ว่าง 2" (ใช้ listAvailable)
+
+  const availableCount = listAvailable(current).length;
+  summary.textContent = `มีอุปกรณ์ ${current.length} รายการ · ว่าง ${availableCount}`;
+
+  list.replaceChildren();
+
+  for (const item of current) {
+    const li = document.createElement("li");
+
+    const label = document.createElement("span");
+    const statusText =
+      item.status === "available" ? "ว่าง" : `${item.borrowedBy ?? "มีผู้"}ยืม`;
+    label.textContent = `${item.name} · ${statusText}`;
+
+    const actionBtn = document.createElement("button");
+    actionBtn.type = "button";
+    actionBtn.dataset.id = String(item.id);
+    if (item.status === "available") {
+      actionBtn.textContent = "ยืม";
+      actionBtn.dataset.action = "borrow";
+    } else {
+      actionBtn.textContent = "คืน";
+      actionBtn.dataset.action = "return";
+    }
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.textContent = "ลบ";
+    removeBtn.dataset.action = "remove";
+    removeBtn.dataset.id = String(item.id);
+
+    li.append(label, " ", actionBtn, " ", removeBtn);
+    list.append(li);
+  }
 };
 
 // ---------- CP6 event ----------
